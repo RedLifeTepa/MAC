@@ -1,4 +1,4 @@
-MAC STORE 1.5.0 · NOTAS POSVENTA + DESCUENTOS + APARTADOS
+MAC STORE 1.6.0 · DESCUENTOS MIXTOS + FICHA DE PRODUCTO
 Creado por Altos Film — https://altosfilm.com
 
 Ya NO usa Cloud Functions ni Cloud Storage.

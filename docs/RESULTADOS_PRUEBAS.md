@@ -1,10 +1,10 @@
-# Validación de MAC Store 1.5.0
+# Validación de MAC Store 1.6.0
 
-Fecha: 27 de octubre de 2026.
+Fecha: 25 de noviembre de 2026.
 
 ## Aprobado
 
-- 36 pruebas de dominio: precios/margen, descuentos, notas posventa, inventario, permisos, idempotencia, turnos, apartados, abonos, liquidación, cancelación y SKU consecutivo.
+- 38 pruebas de dominio: precios/margen, descuentos generales y por producto, notas posventa, inventario, permisos, idempotencia, turnos, apartados, abonos, liquidación, cancelación y SKU consecutivo.
 - Validación del frontend: Auth + Firestore, sin SDK de Functions/Storage ni credenciales de ejemplo.
 - Cuenta Auth sin perfil: devuelve instrucción con el UID. Un usuario no puede crearse un perfil admin por API.
 - Perfil admin habilitado desde consola: inicializa cajas y tienda vacía.
@@ -16,8 +16,9 @@ Fecha: 27 de octubre de 2026.
 - Reintento de venta: una venta y un único descuento.
 - Anulación por admin: venta conservada con estado voided, stock repuesto.
 - Imagen en Firestore: admin puede crear; cajero puede leer y tiene prohibido crear.
-- Navegador Chromium: admin crea cajero sin perder sesión; crea producto con imagen comprimida en Firestore; el cajero inicia sesión, abre caja, cobra, ve cambio y conserva datos al recargar.
-- Descuento del 10%: total validado en dominio, Firestore Rules, corte y ticket.
+- Navegador Chromium: admin crea cajero sin perder sesión; crea producto con imagen, comprueba miniatura y ficha completa; el cajero inicia sesión, abre caja, cobra, ve cambio y conserva datos al recargar.
+- Descuentos mixtos 30% por producto y 10% general: total validado en dominio, Firestore Rules, corte y ticket, sin aplicar dos veces el descuento general.
+- Descuento propio de 0%: excluye correctamente al producto del porcentaje general.
 - Apartado: stock reservado atómicamente; abono inicial, abono posterior y liquidación aprobados sin doble descuento de inventario.
 - SKU nuevo: asignación automática desde MAC-033 y continuidad consecutiva.
 - Nota posventa: producto relacionado, comentario, responsable y fecha conservados; un cajero no puede anotar ventas ajenas.

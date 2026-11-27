@@ -28,6 +28,8 @@ service cloud.firestore {
    let sale=saleAfter(d.lastSaleId);
    let n=d.lastSaleIndex;
    let line=sale.items[n];
+   let priorGross=n==0?0:sale.items[n-1].runningGrossCents;
+   let priorDiscount=n==0?0:sale.items[n-1].runningDiscountCents;
    let priorSale=n==0?0:sale.items[n-1].runningSaleCents;
    let priorCost=n==0?0:sale.items[n-1].runningCostCents;
    let movement=moveAfter(d.lastMovementId);
@@ -37,7 +39,14 @@ service cloud.firestore {
     && line.unitPriceCents==resource.data.priceCents && line.unitCostCents==resource.data.realCostCents
     && line.name==resource.data.name && line.barcode==resource.data.barcode
     && line.subtotalCents==line.qty*line.unitPriceCents
-    && line.runningSaleCents==priorSale+line.subtotalCents
+    && line.appliedDiscountPercent is int && line.appliedDiscountPercent>=0 && line.appliedDiscountPercent<=99
+    && line.discountSource in ['item','general'] && (line.discountSource=='item' || line.appliedDiscountPercent==sale.discountPercent)
+    && line.discountCents*100<=line.subtotalCents*line.appliedDiscountPercent
+    && (line.discountCents+1)*100>line.subtotalCents*line.appliedDiscountPercent
+    && line.netSubtotalCents==line.subtotalCents-line.discountCents
+    && line.runningGrossCents==priorGross+line.subtotalCents
+    && line.runningDiscountCents==priorDiscount+line.discountCents
+    && line.runningSaleCents==priorSale+line.netSubtotalCents
     && line.runningCostCents==priorCost+line.qty*line.unitCostCents
     && d.stock==resource.data.stock-line.qty && d.stock>=0
     && d.updatedAt==request.time && d.lowStock==(d.stock<=d.minStock)
@@ -49,14 +58,24 @@ service cloud.firestore {
    let layaway=layawayAfter(d.lastLayawayId);
    let n=d.lastLayawayIndex;
    let line=layaway.items[n];
-   let prior=n==0?0:layaway.items[n-1].runningGrossCents;
+   let priorGross=n==0?0:layaway.items[n-1].runningGrossCents;
+   let priorDiscount=n==0?0:layaway.items[n-1].runningDiscountCents;
+   let priorNet=n==0?0:layaway.items[n-1].runningNetCents;
    let movement=moveAfter(d.lastMovementId);
    return staff() && layaway.cashierId==request.auth.uid && layaway.createdAt==request.time
     && n>=0 && n<8 && line.productId==id && resource.data.active==true
     && line.qty is int && line.qty>0 && line.qty<=10000
     && line.unitPriceCents==resource.data.priceCents && line.unitCostCents==resource.data.realCostCents
     && line.name==resource.data.name && line.barcode==resource.data.barcode
-    && line.subtotalCents==line.qty*line.unitPriceCents && line.runningGrossCents==prior+line.subtotalCents
+    && line.subtotalCents==line.qty*line.unitPriceCents
+    && line.appliedDiscountPercent is int && line.appliedDiscountPercent>=0 && line.appliedDiscountPercent<=99
+    && line.discountSource in ['item','general'] && (line.discountSource=='item' || line.appliedDiscountPercent==layaway.discountPercent)
+    && line.discountCents*100<=line.subtotalCents*line.appliedDiscountPercent
+    && (line.discountCents+1)*100>line.subtotalCents*line.appliedDiscountPercent
+    && line.netSubtotalCents==line.subtotalCents-line.discountCents
+    && line.runningGrossCents==priorGross+line.subtotalCents
+    && line.runningDiscountCents==priorDiscount+line.discountCents
+    && line.runningNetCents==priorNet+line.netSubtotalCents
     && d.stock==resource.data.stock-line.qty && d.stock>=0
     && d.updatedAt==request.time && d.lowStock==(d.stock<=d.minStock)
     && d.diff(resource.data).affectedKeys().hasOnly(['stock','lowStock','updatedAt','lastLayawayId','lastLayawayIndex','lastMovementId'])
@@ -77,11 +96,11 @@ service cloud.firestore {
     && d.items is list && d.items.size()>0 && d.items.size()<=8
     && validLine(d.items,0,id) && validLine(d.items,1,id) && validLine(d.items,2,id) && validLine(d.items,3,id)
     && validLine(d.items,4,id) && validLine(d.items,5,id) && validLine(d.items,6,id) && validLine(d.items,7,id)
-    && money(d.grossTotalCents) && d.grossTotalCents==d.items[d.items.size()-1].runningSaleCents
+    && money(d.grossTotalCents) && d.grossTotalCents==d.items[d.items.size()-1].runningGrossCents
     && d.discountPercent is int && d.discountPercent>=0 && d.discountPercent<=99
-    && d.discountCents*100<=d.grossTotalCents*d.discountPercent && (d.discountCents+1)*100>d.grossTotalCents*d.discountPercent
+    && d.discountCents==d.items[d.items.size()-1].runningDiscountCents
     && money(d.totalSaleCents) && d.totalSaleCents>0 && money(d.totalCostCents)
-    && d.totalSaleCents==d.grossTotalCents-d.discountCents
+    && d.totalSaleCents==d.items[d.items.size()-1].runningSaleCents && d.totalSaleCents==d.grossTotalCents-d.discountCents
     && d.totalCostCents==d.items[d.items.size()-1].runningCostCents
     && money(d.paymentReceivedCents) && money(d.changeCents)
     && ((d.paymentMethod=='cash' && d.paymentReceivedCents>=d.totalSaleCents && d.changeCents==d.paymentReceivedCents-d.totalSaleCents)
@@ -234,8 +253,8 @@ service cloud.firestore {
     && validLayawayLine(request.resource.data.items,6,id) && validLayawayLine(request.resource.data.items,7,id)
     && request.resource.data.grossTotalCents==request.resource.data.items[request.resource.data.items.size()-1].runningGrossCents
     && request.resource.data.discountPercent is int && request.resource.data.discountPercent>=0 && request.resource.data.discountPercent<=99
-    && request.resource.data.discountCents*100<=request.resource.data.grossTotalCents*request.resource.data.discountPercent
-    && (request.resource.data.discountCents+1)*100>request.resource.data.grossTotalCents*request.resource.data.discountPercent
+    && request.resource.data.discountCents==request.resource.data.items[request.resource.data.items.size()-1].runningDiscountCents
+    && request.resource.data.totalCents==request.resource.data.items[request.resource.data.items.size()-1].runningNetCents
     && request.resource.data.totalCents==request.resource.data.grossTotalCents-request.resource.data.discountCents
     && money(request.resource.data.paidCents) && request.resource.data.paidCents<request.resource.data.totalCents
     && request.resource.data.balanceCents==request.resource.data.totalCents-request.resource.data.paidCents;

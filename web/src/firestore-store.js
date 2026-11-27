@@ -113,12 +113,12 @@ export async function performAction(sdk,db,uid,action,data,operationId=crypto.ra
    const {state:after,result}=apply(before,uid,action,data,now,operationId);
    if(action==='sale.create'&&!before.sales.some(s=>s.id===result.id)){
     const sale=after.sales.find(s=>s.id===result.id);sale.operationId=operationId;sale.requestId=data.requestId;
-    let runningSaleCents=0,runningCostCents=0;sale.items.forEach((item,index)=>{runningSaleCents+=item.subtotalCents;runningCostCents+=item.qty*item.unitCostCents;item.runningSaleCents=runningSaleCents;item.runningCostCents=runningCostCents;const p=after.products.find(p=>p.id===item.productId);p.lastSaleId=sale.id;p.lastSaleIndex=index;p.lastMovementId=`${operationId}_${index}`;});
+    let runningGrossCents=0,runningDiscountCents=0,runningSaleCents=0,runningCostCents=0;sale.items.forEach((item,index)=>{runningGrossCents+=item.subtotalCents;runningDiscountCents+=item.discountCents;runningSaleCents+=item.netSubtotalCents;runningCostCents+=item.qty*item.unitCostCents;item.runningGrossCents=runningGrossCents;item.runningDiscountCents=runningDiscountCents;item.runningSaleCents=runningSaleCents;item.runningCostCents=runningCostCents;const p=after.products.find(p=>p.id===item.productId);p.lastSaleId=sale.id;p.lastSaleIndex=index;p.lastMovementId=`${operationId}_${index}`;});
     after.shifts.find(s=>s.id===sale.shiftId).lastSaleId=sale.id;
    }
    if(action==='layaway.create'&&!before.layaways.some(x=>x.id===result.id)){
     const layaway=after.layaways.find(x=>x.id===result.id);layaway.operationId=operationId;
-    let runningGrossCents=0;layaway.items.forEach((item,index)=>{runningGrossCents+=item.subtotalCents;item.runningGrossCents=runningGrossCents;const p=after.products.find(p=>p.id===item.productId);p.lastLayawayId=layaway.id;p.lastLayawayIndex=index;p.lastMovementId=`${operationId}_reserve_${index}`;});
+    let runningGrossCents=0,runningDiscountCents=0,runningNetCents=0;layaway.items.forEach((item,index)=>{runningGrossCents+=item.subtotalCents;runningDiscountCents+=item.discountCents;runningNetCents+=item.netSubtotalCents;item.runningGrossCents=runningGrossCents;item.runningDiscountCents=runningDiscountCents;item.runningNetCents=runningNetCents;const p=after.products.find(p=>p.id===item.productId);p.lastLayawayId=layaway.id;p.lastLayawayIndex=index;p.lastMovementId=`${operationId}_reserve_${index}`;});
     if(result.paymentId)after.shifts.find(s=>s.id===data.shiftId).lastLayawayPaymentId=result.paymentId;
    }
    if(action==='layaway.payment'&&!before.layawayPayments.some(x=>x.id===result.id))after.shifts.find(s=>s.id===data.shiftId).lastLayawayPaymentId=result.id;

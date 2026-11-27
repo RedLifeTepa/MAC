@@ -1,4 +1,11 @@
-# MAC Store 1.5.0 · Notas posventa, descuentos y apartados
+# MAC Store 1.6.0 · Descuentos mixtos y ficha de producto
+
+## Novedades 1.6.0
+
+- Descuento opcional por producto desde la venta (0% a 99%).
+- Descuento general aplicado únicamente a los productos que no tengan porcentaje propio.
+- Ticket y apartados con porcentaje, origen y descuento de cada renglón.
+- Miniatura en Almacén / Productos y ficha completa con imagen, códigos, inventario, costos y precio.
 
 Inventario, POS, notas posventa, descuentos, apartados, abonos, liquidaciones, cortes, usuarios, reportes e imágenes con **Firebase Authentication + Cloud Firestore**, sin Cloud Functions, Cloud Storage ni backend propio. Conserva la interfaz clásica azul y la conexión funcional directa a Firestore.
 
@@ -32,7 +39,7 @@ Al entrar como administrador se crean la configuración y dos cajas. El catálog
 
 ## Publicar en GitHub Pages
 
-1. Sube TODO el contenido de MAC-Store-v1.5.0-Notas-Posventa a la raíz del repositorio, incluyendo .github, .gitignore y .firebaserc.
+1. Sube TODO el contenido de MAC-Store-v1.6.0-Descuentos-Mixtos a la raíz del repositorio, incluyendo .github, .gitignore y .firebaserc.
 2. En Settings > Pages > Source selecciona **GitHub Actions**.
 3. Usa la rama main. El workflow Publicar MAC Store en GitHub Pages publica al hacer push; también permite ejecución manual.
 4. Espera a que termine en verde y abre la URL que muestra Pages.
