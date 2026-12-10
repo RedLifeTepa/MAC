@@ -1,4 +1,4 @@
-MAC STORE 1.7.1 · TICKETS COMPLETOS DE ABONOS Y LIQUIDACIONES
+MAC STORE 1.7.2 · FICHA INTERACTIVA DE PRODUCTO
 Creado por Altos Film — https://altosfilm.com
 
 Ya NO usa Cloud Functions ni Cloud Storage.
@@ -40,6 +40,8 @@ Las cajas se crean al acceder; el catálogo comienza vacío.
 Abre turno para cobrar.
 
 CAMBIOS DE ESTA VERSIÓN
+- Clic directo en la imagen o nombre del producto para abrir su ficha flotante.
+- Botones dentro de la ficha para editar, ajustar inventario, ver movimientos y dar de baja.
 - Botón Notas en cada venta del apartado Ventas / Reportes.
 - Notas por producto o por venta general, con responsable y fecha.
 - Historial acumulativo incluido en la exportación CSV.

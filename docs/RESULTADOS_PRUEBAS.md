@@ -1,4 +1,4 @@
-# Validación de MAC Store 1.7.1
+# Validación de MAC Store 1.7.2
 
 Fecha: 10 de diciembre de 2026.
 
@@ -16,7 +16,7 @@ Fecha: 10 de diciembre de 2026.
 - Reintento de venta: una venta y un único descuento.
 - Anulación por admin: venta conservada con estado voided, stock repuesto.
 - Imagen en Firestore: admin puede crear; cajero puede leer y tiene prohibido crear.
-- Navegador Chromium: admin crea cajero sin perder sesión; crea producto con imagen, comprueba miniatura y ficha completa; el cajero inicia sesión, abre caja, cobra, ve cambio y conserva datos al recargar.
+- Navegador Chromium: admin crea cajero sin perder sesión; crea producto con imagen, abre la ficha al pulsar la miniatura o el nombre y comprueba sus cuatro acciones internas; el cajero inicia sesión, abre caja, cobra, ve cambio y conserva datos al recargar.
 - Descuentos mixtos 30% por producto y 10% general: total validado en dominio, Firestore Rules, corte y ticket, sin aplicar dos veces el descuento general.
 - Descuento propio de 0%: excluye correctamente al producto del porcentaje general.
 - Apartado: stock reservado atómicamente; abono inicial, abono posterior y liquidación aprobados sin doble descuento de inventario.

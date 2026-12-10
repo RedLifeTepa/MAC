@@ -1,4 +1,11 @@
-# MAC Store 1.7.1 · Tickets completos de abonos y liquidaciones
+# MAC Store 1.7.2 · Ficha interactiva de producto
+
+## Novedades 1.7.2
+
+- En Almacén / Productos, pulsa directamente la imagen o el nombre para abrir la ficha flotante.
+- La ficha reúne imagen, SKU, código, categoría, proveedor, existencias, costos y precio.
+- Desde la misma ficha puedes editar el producto, ajustar inventario, consultar movimientos o darlo de baja.
+- Los controles se acomodan automáticamente en pantallas pequeñas.
 
 ## Novedades 1.7.1
 
@@ -53,7 +60,7 @@ Al entrar como administrador se crean la configuración y dos cajas. El catálog
 
 ## Publicar en GitHub Pages
 
-1. Sube TODO el contenido de MAC-Store-v1.7.1-Tickets-Abonos-Completos a la raíz del repositorio, incluyendo .github, .gitignore y .firebaserc.
+1. Sube TODO el contenido de MAC-Store-v1.7.2-Ficha-Producto-Interactiva a la raíz del repositorio, incluyendo .github, .gitignore y .firebaserc.
 2. En Settings > Pages > Source selecciona **GitHub Actions**.
 3. Usa la rama main. El workflow Publicar MAC Store en GitHub Pages publica al hacer push; también permite ejecución manual.
 4. Espera a que termine en verde y abre la URL que muestra Pages.
