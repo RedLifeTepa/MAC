@@ -1,10 +1,10 @@
-# Validación de MAC Store 1.6.0
+# Validación de MAC Store 1.7.1
 
-Fecha: 25 de noviembre de 2026.
+Fecha: 10 de diciembre de 2026.
 
 ## Aprobado
 
-- 38 pruebas de dominio: precios/margen, descuentos generales y por producto, notas posventa, inventario, permisos, idempotencia, turnos, apartados, abonos, liquidación, cancelación y SKU consecutivo.
+- 39 pruebas de dominio: precios/margen, descuentos generales y por producto, notas posventa, inventario, permisos, categorías de cajero, idempotencia, turnos, apartados, abonos, liquidación, cancelación y SKU consecutivo.
 - Validación del frontend: Auth + Firestore, sin SDK de Functions/Storage ni credenciales de ejemplo.
 - Cuenta Auth sin perfil: devuelve instrucción con el UID. Un usuario no puede crearse un perfil admin por API.
 - Perfil admin habilitado desde consola: inicializa cajas y tienda vacía.
@@ -23,6 +23,9 @@ Fecha: 25 de noviembre de 2026.
 - SKU nuevo: asignación automática desde MAC-033 y continuidad consecutiva.
 - Nota posventa: producto relacionado, comentario, responsable y fecha conservados; un cajero no puede anotar ventas ajenas.
 - Tablet y móvil: sin desbordamiento horizontal en el escenario probado.
+- Filtros combinados de ventas: búsqueda, estado y forma de pago comprobados en navegador.
+- Cajero: creación de categorías aprobada en dominio, Firestore Rules e interfaz; proveedores y funciones administrativas permanecen bloqueados.
+- Ticket de abono: total del apartado, abono recibido, acumulado abonado y saldo pendiente comprobados en navegador.
 
 Pruebas con Auth y Firestore emulados, sin Cloud Functions ni Storage. Los errores PERMISSION_DENIED que aparecen en la salida corresponden a los intentos maliciosos que la prueba espera rechazar.
 

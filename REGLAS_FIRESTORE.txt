@@ -181,7 +181,7 @@ service cloud.firestore {
    allow create: if admin() && code.matches('^[A-Za-z0-9_-]{1,64}$') && request.resource.data.keys().hasOnly(['productId']) && productAfter(request.resource.data.productId).sku==code;
    allow update: if admin() && request.resource.data==resource.data;
   }
-  match /categories/{id}{allow read: if staff();allow create,update: if admin() && shortText(request.resource.data.name,120) && request.resource.data.active is bool;}
+  match /categories/{id}{allow read: if staff();allow create,update: if staff() && shortText(request.resource.data.name,120) && request.resource.data.active is bool;}
   match /suppliers/{id}{allow read: if admin();allow create,update: if admin() && shortText(request.resource.data.name,120) && request.resource.data.active is bool;}
   match /settings/store{allow read: if staff();allow create,update: if admin() && shortText(request.resource.data.name,120) && request.resource.data.currency=='MXN';}
   match /registers/{id}{
@@ -310,6 +310,7 @@ service cloud.firestore {
       || (request.resource.data.action=='shift.close' && shiftAfter(request.resource.data.entityId).cashierId==request.auth.uid && shiftAfter(request.resource.data.entityId).closedAt==request.time)
       || (request.resource.data.action=='cash.move' && getAfter(/databases/$(database)/documents/cashMovements/$(id)).data.actorId==request.auth.uid && getAfter(/databases/$(database)/documents/cashMovements/$(id)).data.createdAt==request.time)
       || (request.resource.data.action=='sale.note' && getAfter(/databases/$(database)/documents/saleNotes/$(id)).data.saleId==request.resource.data.entityId && getAfter(/databases/$(database)/documents/saleNotes/$(id)).data.actorId==request.auth.uid)
+      || (request.resource.data.action=='catalog.save' && getAfter(/databases/$(database)/documents/categories/$(request.resource.data.entityId)).data.updatedAt==request.time)
       || (request.resource.data.action in ['layaway.create','layaway.payment'] && layawayAfter(request.resource.data.entityId).cashierId is string));
   }
   match /images/{id}{

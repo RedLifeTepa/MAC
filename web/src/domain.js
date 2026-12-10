@@ -35,7 +35,7 @@ export function apply(state,actorId,action,data,now=new Date().toISOString(),id=
  }else if(action==='inventory.adjust'){
   admin(u);const p=find(s,'products',d.productId);integer(d.qtyDelta,'Ajuste',-1000000,1000000);check(d.qtyDelta!==0,'Captura una cantidad distinta de cero.');movement(p,d.qtyDelta,'adjustment',null,text(d.reason,'Motivo',500),'adjust');log(p.id,{qtyDelta:d.qtyDelta,reason:d.reason});
  }else if(action==='catalog.save'){
-  admin(u);check(['categories','suppliers'].includes(d.collection),'Catálogo inválido.');const current=d.id?find(s,d.collection,d.id):null;const entry={id:current?.id||id,name:text(d.name,'Nombre'),active:d.active!==false,updatedAt:now};
+  check(['categories','suppliers'].includes(d.collection),'Catálogo inválido.');if(d.collection==='suppliers')admin(u);const current=d.id?find(s,d.collection,d.id):null;const entry={id:current?.id||id,name:text(d.name,'Nombre'),active:d.active!==false,updatedAt:now};
   for(const k of d.collection==='suppliers'?['contact','phone','email','notes']:['description'])entry[k]=String(d[k]||'').slice(0,500);
   check(!s[d.collection].some(x=>x.id!==entry.id&&x.name.toLowerCase()===entry.name.toLowerCase()),'Nombre duplicado.');
   if(current)Object.assign(current,entry);else s[d.collection].push({...entry,createdAt:now});log(entry.id);result={id:entry.id};

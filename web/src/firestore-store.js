@@ -43,7 +43,7 @@ async function cashierPaths(sdk,db,uid,action,data,operationId){
  const paths=new Set([`users/${uid}`,'settings/store']);
  const user=(await sdk.getDocFromServer(sdk.doc(db,'users',uid))).data();
  if(!user?.active)throw Error('Usuario inactivo o sin perfil.');
- if(!['sale.create','sale.note','shift.open','shift.close','cash.move','layaway.create','layaway.payment'].includes(action))throw Error('Esta acción requiere administrador.');
+ if(!['sale.create','sale.note','shift.open','shift.close','cash.move','layaway.create','layaway.payment','catalog.save'].includes(action))throw Error('Esta acción requiere administrador.');
  let shiftId=data.shiftId||user.openShiftId;
  if(shiftId){
   paths.add(`shifts/${shiftId}`);
@@ -51,6 +51,10 @@ async function cashierPaths(sdk,db,uid,action,data,operationId){
   if(shift?.registerId)paths.add(`registers/${shift.registerId}`);
  }
  if(action==='shift.open')paths.add(`registers/${data.registerId}`);
+ if(action==='catalog.save'){
+  if(data.collection!=='categories')throw Error('El cajero solo puede administrar categorías.');
+  paths.add(`categories/${data.id||operationId}`);
+ }
  if(action==='sale.create'){
   paths.add(`sales/${uid}_${data.requestId}`);
   for(const i of data.items||[])paths.add(`products/${i.productId}`);

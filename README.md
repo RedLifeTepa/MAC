@@ -1,4 +1,18 @@
-# MAC Store 1.6.0 · Descuentos mixtos y ficha de producto
+# MAC Store 1.7.1 · Tickets completos de abonos y liquidaciones
+
+## Novedades 1.7.1
+
+- El ticket de abono muestra el total original del apartado.
+- Muestra el abono recibido en esa operación, el total abonado acumulado y el saldo restante.
+- Al consultar un abono anterior, conserva los importes que correspondían a ese momento.
+- El ticket de liquidación utiliza el mismo desglose y muestra saldo pendiente en cero.
+
+## Novedades 1.7.0
+
+- Filtros combinables en Ventas / Reportes: búsqueda por folio, producto o código, fechas, estado, forma de pago, cajero y caja.
+- Los resultados filtrados también se utilizan al exportar CSV e imprimir el reporte.
+- El rol Cajero puede consultar, crear y editar categorías.
+- El rol Cajero conserva acceso al flujo completo de apartados, abonos y liquidaciones.
 
 ## Novedades 1.6.0
 
@@ -39,7 +53,7 @@ Al entrar como administrador se crean la configuración y dos cajas. El catálog
 
 ## Publicar en GitHub Pages
 
-1. Sube TODO el contenido de MAC-Store-v1.6.0-Descuentos-Mixtos a la raíz del repositorio, incluyendo .github, .gitignore y .firebaserc.
+1. Sube TODO el contenido de MAC-Store-v1.7.1-Tickets-Abonos-Completos a la raíz del repositorio, incluyendo .github, .gitignore y .firebaserc.
 2. En Settings > Pages > Source selecciona **GitHub Actions**.
 3. Usa la rama main. El workflow Publicar MAC Store en GitHub Pages publica al hacer push; también permite ejecución manual.
 4. Espera a que termine en verde y abre la URL que muestra Pages.

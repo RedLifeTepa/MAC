@@ -1,4 +1,4 @@
-MAC STORE 1.6.0 · DESCUENTOS MIXTOS + FICHA DE PRODUCTO
+MAC STORE 1.7.1 · TICKETS COMPLETOS DE ABONOS Y LIQUIDACIONES
 Creado por Altos Film — https://altosfilm.com
 
 Ya NO usa Cloud Functions ni Cloud Storage.
