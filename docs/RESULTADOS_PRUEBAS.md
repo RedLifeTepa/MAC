@@ -1,4 +1,4 @@
-# Validación de MAC Store 1.7.2
+# Validación de MAC Store 1.7.3
 
 Fecha: 10 de diciembre de 2026.
 
@@ -24,6 +24,7 @@ Fecha: 10 de diciembre de 2026.
 - Nota posventa: producto relacionado, comentario, responsable y fecha conservados; un cajero no puede anotar ventas ajenas.
 - Tablet y móvil: sin desbordamiento horizontal en el escenario probado.
 - Filtros combinados de ventas: búsqueda, estado y forma de pago comprobados en navegador.
+- Turnos y cortes: orden descendente por apertura y filtros combinados por caja y estado comprobados en navegador; limpiar filtros restaura todos los resultados.
 - Cajero: creación de categorías aprobada en dominio, Firestore Rules e interfaz; proveedores y funciones administrativas permanecen bloqueados.
 - Ticket de abono: total del apartado, abono recibido, acumulado abonado y saldo pendiente comprobados en navegador.
 

@@ -118,6 +118,7 @@ if(process.env.MAC_TEST_UI==='1'){
   assert.match(await page.locator('body').innerText(),/Producto Firestore/);
   const saved=await adb.collection('products').where('name','==','Producto Firestore').get();assert.match(saved.docs[0].data().imagePath,/^firestore:/);
   const productRow=page.locator('tr').filter({hasText:'Producto Firestore'});await productRow.locator('.product-mini img').waitFor();await productRow.locator('.product-summary-button').click();await page.waitForSelector('.product-detail');assert.match(await page.locator('.product-detail').innerText(),/MAC-033/);assert.match(await page.locator('.product-detail').innerText(),/Precio de venta/i);for(const action of ['product-edit','stock','movements','product-delete'])assert.equal(await page.locator(`dialog [data-action="${action}"]`).count(),1);await page.locator('[data-action="close"]').first().click();
+  await page.locator('a[href="#/shifts"]').first().click();await page.waitForSelector('[data-shift-id]');assert.equal(await page.locator('[data-shift-id]').first().getAttribute('data-shift-id'),adminTurn.id);await page.locator('#shift-register').selectOption('caja-2');assert.equal(await page.locator('[data-shift-id]').count(),1);assert.match(await page.locator('[data-shift-id]').innerText(),/Caja auxiliar/);await page.locator('#shift-status').selectOption('open');assert.equal(await page.locator('[data-shift-id]').count(),0);await page.locator('[data-action="clear-shift-filters"]').click();assert.equal(await page.locator('[data-shift-id]').count(),2);
   await page.locator('[data-action="logout"]').click();await page.locator('#email').fill('nuevo@example.com');await page.locator('#password').fill('Nuevo2026!');await page.locator('#login-form button').click();
   await page.waitForSelector('h1:has-text("Punto de venta")');assert.equal(await page.locator('a[href="#/users"]').count(),0);
   assert.equal(await page.locator('a[href="#/categories"]').count(),1);await page.locator('a[href="#/categories"]').click();await page.locator('[data-action="catalog-new"]').click();await page.locator('#f-name').fill('Categoría Cajero UI');await page.locator('#f-description').fill('Creada desde caja');await page.locator('#modal-form button[type="submit"]').click();await page.waitForSelector('dialog:not([open])',{state:'attached'});assert.match(await page.locator('body').innerText(),/Categoría Cajero UI/);
@@ -131,8 +132,8 @@ if(process.env.MAC_TEST_UI==='1'){
   await page.reload();await page.waitForSelector('h1:has-text("Apartados")');
   for(const [width,height]of [[768,1024],[390,844]]){await page.setViewportSize({width,height});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);}
   assert.equal(errors.length,0,errors.join('; '));
-  console.log('UI OK: ficha interactiva de producto, filtros, categoría de cajero, descuento, nota, apartado, persistencia y diseño móvil.');
+  console.log('UI OK: filtros y orden de turnos, ficha interactiva de producto, ventas, categoría de cajero, descuento, nota, apartado, persistencia y diseño móvil.');
  }finally{await browser.close();child.kill();}
 }
-console.log('FIRESTORE OK: roles, categorías de cajero, filtros, descuentos, apartados, abonos, concurrencia, corte e imágenes.');
+console.log('FIRESTORE OK: roles, categorías de cajero, filtros de ventas y turnos, descuentos, apartados, abonos, concurrencia, corte e imágenes.');
 process.exit(0);

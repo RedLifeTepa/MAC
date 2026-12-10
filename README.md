@@ -1,4 +1,11 @@
-# MAC Store 1.7.2 · Ficha interactiva de producto
+# MAC Store 1.7.3 · Filtros y orden de turnos
+
+## Novedades 1.7.3
+
+- Filtros combinables en Turnos y cortes: búsqueda por caja, cajero, corte o nota; periodo de fechas; estado; cajero y caja.
+- El historial siempre se ordena por la apertura más reciente, independientemente del orden recibido desde Firebase.
+- Se muestra el número de resultados y un botón permite limpiar todos los filtros.
+- Las fechas respetan la zona horaria configurada de la tienda.
 
 ## Novedades 1.7.2
 
@@ -60,7 +67,7 @@ Al entrar como administrador se crean la configuración y dos cajas. El catálog
 
 ## Publicar en GitHub Pages
 
-1. Sube TODO el contenido de MAC-Store-v1.7.2-Ficha-Producto-Interactiva a la raíz del repositorio, incluyendo .github, .gitignore y .firebaserc.
+1. Sube TODO el contenido de MAC-Store-v1.7.3-Filtros-Turnos a la raíz del repositorio, incluyendo .github, .gitignore y .firebaserc.
 2. En Settings > Pages > Source selecciona **GitHub Actions**.
 3. Usa la rama main. El workflow Publicar MAC Store en GitHub Pages publica al hacer push; también permite ejecución manual.
 4. Espera a que termine en verde y abre la URL que muestra Pages.
