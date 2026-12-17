@@ -320,6 +320,66 @@ service cloud.firestore {
     && request.resource.data.dataUrl is string && request.resource.data.dataUrl.size()<=150000
     && request.resource.data.dataUrl.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$');
   }
+  function validCatalogProduct(d,id){
+   let p=get(/databases/$(database)/documents/products/$(id)).data;
+   return d.keys().hasOnly(['name','categoryName','priceCents','imageDataUrl','published','showQuantity','visible','available','quantity','updatedAt'])
+    && d.name==p.name && d.priceCents==p.priceCents && d.categoryName==get(/databases/$(database)/documents/categories/$(p.categoryId)).data.name
+    && d.imageDataUrl is string && d.imageDataUrl.size()<=150000
+    && (d.imageDataUrl=='' || d.imageDataUrl.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'))
+    && d.published is bool && d.showQuantity is bool && d.visible==(d.published && p.active)
+    && d.available==(p.active && p.stock>0)
+    && ((d.showQuantity && d.quantity==p.stock) || (!d.showQuantity && d.quantity==null))
+    && d.updatedAt==request.time;
+  }
+  match /catalogProducts/{id}{
+   allow get,list: if admin() || resource.data.visible==true;
+   allow create: if admin() && validCatalogProduct(request.resource.data,id);
+   allow update: if staff() && validCatalogProduct(request.resource.data,id)
+    && (admin() || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','categoryName','priceCents','visible','available','quantity','updatedAt']));
+  }
+  match /catalogSettings/store{
+   allow read: if true;
+   allow create,update: if admin() && request.resource.data.keys().hasOnly(['storeName','whatsapp','updatedAt'])
+    && shortText(request.resource.data.storeName,120) && request.resource.data.whatsapp.matches('^[0-9]{10,15}$')
+    && request.resource.data.updatedAt==request.time;
+  }
+  function validOrderItem(items,n){
+   let item=items[n];
+   let p=get(/databases/$(database)/documents/catalogProducts/$(item.productId)).data;
+   return item.keys().hasOnly(['productId','name','qty','unitPriceCents','lineTotalCents','runningTotalCents'])
+    && item.productId.matches('^[A-Za-z0-9_-]{1,100}$') && p.visible==true && p.available==true
+    && item.name==p.name && item.unitPriceCents==p.priceCents
+    && item.qty is int && item.qty>=1 && item.qty<=10
+    && (p.quantity==null || item.qty<=p.quantity)
+    && item.lineTotalCents==item.unitPriceCents*item.qty
+    && item.runningTotalCents==(n==0?0:items[n-1].runningTotalCents)+item.lineTotalCents;
+  }
+  function validOrder(d){
+   return d.keys().hasOnly(['customerName','phone','fulfillment','address','notes','items','totalCents','status','adminNotes','createdAt'])
+    && shortText(d.customerName,160) && d.phone is string && d.phone.matches('^[0-9+() -]{7,30}$')
+    && d.fulfillment in ['pickup','delivery'] && d.address is string && d.address.size()<=300
+    && (d.fulfillment=='pickup' || d.address.size()>0)
+    && d.notes is string && d.notes.size()<=500 && d.status=='new' && d.adminNotes==''
+    && d.createdAt==request.time && d.items is list && d.items.size()>0 && d.items.size()<=8
+    && validOrderItem(d.items,0)
+    && (d.items.size()<2 || validOrderItem(d.items,1))
+    && (d.items.size()<3 || validOrderItem(d.items,2))
+    && (d.items.size()<4 || validOrderItem(d.items,3))
+    && (d.items.size()<5 || validOrderItem(d.items,4))
+    && (d.items.size()<6 || validOrderItem(d.items,5))
+    && (d.items.size()<7 || validOrderItem(d.items,6))
+    && (d.items.size()<8 || validOrderItem(d.items,7))
+    && d.totalCents is int && d.totalCents>0 && d.totalCents<=1000000000
+    && d.totalCents==d.items[d.items.size()-1].runningTotalCents;
+  }
+  match /catalogOrders/{id}{
+   allow read: if admin();
+   allow create: if id.matches('^[A-Za-z0-9_-]{20,50}$') && validOrder(request.resource.data);
+   allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','adminNotes','updatedAt'])
+    && request.resource.data.status in ['new','contacted','confirmed','preparing','delivered','cancelled']
+    && request.resource.data.adminNotes is string && request.resource.data.adminNotes.size()<=1000
+    && request.resource.data.updatedAt==request.time;
+  }
   match /control/revision{
    allow read: if staff();
    allow create: if admin() && request.resource.data.version==0 && request.resource.data.updatedAt==request.time;

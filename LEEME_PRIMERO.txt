@@ -1,4 +1,4 @@
-MAC STORE 1.7.3 · FILTROS Y ORDEN DE TURNOS
+MAC STORE 1.9.0 · CORTE DIARIO EN TICKET
 Creado por Altos Film — https://altosfilm.com
 
 Ya NO usa Cloud Functions ni Cloud Storage.
@@ -12,8 +12,9 @@ PARA TU CUENTA ACTUAL: redlifetepa@gmail.com
 2. Firebase > Firestore Database: crea la base (default) si aún no existe.
    Puedes usar Spark dentro de sus cuotas. No actives Functions.
 
-3. Firestore > Reglas: reemplaza TODO por REGLAS_FIRESTORE.txt y PUBLICA.
-   No dejes reglas abiertas.
+3. Si vienes de una versión anterior a 1.8.0, en Firestore > Reglas
+   reemplaza TODO por REGLAS_FIRESTORE.txt y PUBLICA. No dejes reglas abiertas.
+   Si ya publicaste las reglas de 1.8.0, consérvalas sin cambios.
 
 4. Authentication > Users: copia el UID de tu cuenta.
    Firestore > Datos: crea la colección users y un documento con ESE UID.
@@ -39,7 +40,16 @@ El administrador crea cajeros desde el panel sin cerrar su propia sesión.
 Las cajas se crean al acceder; el catálogo comienza vacío.
 Abre turno para cobrar.
 
-CAMBIOS DE ESTA VERSIÓN
+CAMBIO DE ESTA VERSIÓN
+- En Corte / Turnos, el administrador pulsa Corte diario; cambia la fecha en el ticket para consultar días anteriores y lo imprime o guarda en PDF.
+- Muestra ventas y cobros de apartados por separado, total cobrado, formas de pago y desgloses por caja y cajero; incluye detalle de operaciones y turnos cerrados.
+- No hace falta cambiar las reglas de Firebase si ya publicaste las de la versión 1.8.0.
+
+FUNCIONES CONSERVADAS
+- Nuevo catalogomac.html para clientes, con fotos, precios, categorías y carrito.
+- Panel Catálogo / Pedidos para publicar productos, configurar cantidad visible y WhatsApp.
+- Pedidos con folio, estados y notas de seguimiento; mensaje prellenado para enviar manualmente por WhatsApp.
+- Datos internos de productos, costos y pedidos de clientes protegidos por reglas separadas.
 - Filtros por búsqueda, fechas, estado, cajero y caja en Turnos y cortes.
 - Historial organizado siempre del turno más reciente al más antiguo.
 - Contador de resultados y botón para limpiar los filtros.
@@ -54,8 +64,8 @@ CAMBIOS DE ESTA VERSIÓN
 - El corte incluye los abonos de apartados según su forma de pago.
 - SKU automático desde MAC-033 y siguientes.
 
-IMPORTANTE: aunque la versión anterior ya funcionara, debes publicar nuevamente
-REGLAS_FIRESTORE.txt para habilitar estas operaciones y las notas posventa.
+IMPORTANTE: al instalar desde una versión anterior a 1.8.0, publica
+REGLAS_FIRESTORE.txt para habilitar el catálogo público y los pedidos.
 
 Esta variante admite hasta 8 productos DISTINTOS por recibo, con varias
 unidades de cada producto. Para más tipos, genera otro recibo. Ese límite

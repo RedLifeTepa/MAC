@@ -28,6 +28,21 @@ async function client(){
  return promise;
 }
 async function profileReady(){const {sdk,db}=await client();await initializeStore(sdk,db,uid);initializedFor=uid;return loadState(sdk,db,uid);}
+async function syncCatalogProducts(ids){
+ const {sdk,db}=await client();
+ for(const id of [...new Set(ids.filter(Boolean))]){
+  const publicRef=sdk.doc(db,'catalogProducts',id);
+  let publicDoc;
+  try{publicDoc=await sdk.getDocFromServer(publicRef);}catch(error){if(error.code==='permission-denied')continue;throw error;}
+  if(!publicDoc.exists())continue;
+  const product=await sdk.getDocFromServer(sdk.doc(db,'products',id));
+  if(!product.exists())continue;
+  const p=product.data(),v=publicDoc.data(),available=p.active&&p.stock>0;
+  const category=await sdk.getDocFromServer(sdk.doc(db,'categories',p.categoryId));
+  await sdk.updateDoc(publicRef,{name:p.name,categoryName:category.data()?.name||'',priceCents:p.priceCents,visible:v.published&&p.active,available,quantity:v.showQuantity?p.stock:null,updatedAt:sdk.serverTimestamp()});
+ }
+}
+async function requireAdmin(){const {sdk,db}=await client();const profile=await sdk.getDocFromServer(sdk.doc(db,'users',uid));if(profile.data()?.role!=='admin'||!profile.data()?.active)throw Error('Esta acción requiere administrador.');return {sdk,db};}
 export const api={
  get uid(){return uid;},
  async restore(){const {auth}=await client();uid=auth.currentUser?.uid||null;return Boolean(uid);},
@@ -60,7 +75,24 @@ export const api={
     }
    }
    const payload={...data};delete payload.password;
-   return await performAction(sdk,db,uid,action,payload);
+   const result=await performAction(sdk,db,uid,action,payload);
+   if(['product.save','product.delete','inventory.adjust','sale.create','sale.void','layaway.create','layaway.cancel'].includes(action)){
+    const ids=action==='product.save'?[result.id]:action==='product.delete'?[payload.id]:action==='inventory.adjust'?[payload.productId]:action==='sale.create'||action==='layaway.create'?payload.items.map(i=>i.productId):[];
+    if(action==='sale.void'||action==='layaway.cancel'){
+     const collection=action==='sale.void'?'sales':'layaways',snapshot=await sdk.getDocFromServer(sdk.doc(db,collection,payload.id));ids.push(...(snapshot.data()?.items||[]).map(i=>i.productId));
+    }
+    try{
+     if(action==='product.save'){
+      const publicDoc=await sdk.getDocFromServer(sdk.doc(db,'catalogProducts',result.id));
+      if(publicDoc.exists())await api.publishCatalog(result.id,{published:publicDoc.data().published,showQuantity:publicDoc.data().showQuantity});
+     }else await syncCatalogProducts(ids);
+    }catch(e){console.warn('El catálogo requiere sincronización de disponibilidad.',e);result.catalogSyncWarning=true;}
+   }
+   if(action==='catalog.save'&&payload.collection==='categories'){
+    try{const related=await sdk.getDocsFromServer(sdk.query(sdk.collection(db,'products'),sdk.where('categoryId','==',result.id)));await syncCatalogProducts(related.docs.map(x=>x.id));}
+    catch(e){console.warn('Las categorías públicas requieren sincronización.',e);result.catalogSyncWarning=true;}
+   }
+   return result;
   }catch(e){if(created&&secondary?.auth.currentUser)await sdk.deleteUser(secondary.auth.currentUser).catch(()=>{});throw friendly(e);}
   finally{if(secondary){await sdk.signOut(secondary.auth).catch(()=>{});await sdk.deleteApp(secondary.app);}}
  },
@@ -79,5 +111,20 @@ export const api={
  async image(path){
   if(typeof path!=='string'||!/^firestore:[A-Za-z0-9_-]+$/.test(path))throw Error('Esta imagen pertenece a una versión anterior. Vuelve a cargarla en Firestore.');
   const {sdk,db}=await client();const doc=await sdk.getDocFromServer(sdk.doc(db,'images',path.slice(10)));if(!doc.exists())throw Error('Imagen no encontrada.');return doc.data().dataUrl;
+ },
+ async publishCatalog(id,{published,showQuantity}){
+  const {sdk,db}=await requireAdmin(),p=(await sdk.getDocFromServer(sdk.doc(db,'products',id))).data();
+  if(!p)throw Error('Producto no encontrado.');
+  const category=(await sdk.getDocFromServer(sdk.doc(db,'categories',p.categoryId))).data();
+  let imageDataUrl='';if(p.imagePath?.startsWith('firestore:'))imageDataUrl=(await sdk.getDocFromServer(sdk.doc(db,'images',p.imagePath.slice(10)))).data()?.dataUrl||'';
+  await sdk.setDoc(sdk.doc(db,'catalogProducts',id),{name:p.name,categoryName:category?.name||'',priceCents:p.priceCents,imageDataUrl,published:Boolean(published),showQuantity:Boolean(showQuantity),visible:Boolean(published&&p.active),available:Boolean(p.active&&p.stock>0),quantity:showQuantity?p.stock:null,updatedAt:sdk.serverTimestamp()});
+ },
+ async saveCatalogSettings(storeName,whatsapp){
+  const {sdk,db}=await requireAdmin();if(!/^\d{10,15}$/.test(whatsapp.replace(/\D/g,'')))throw Error('Escribe el WhatsApp con código de país. Ejemplo: 523781234567.');
+  await sdk.setDoc(sdk.doc(db,'catalogSettings','store'),{storeName:storeName.trim().slice(0,120),whatsapp:whatsapp.replace(/\D/g,''),updatedAt:sdk.serverTimestamp()});
+ },
+ async updateCatalogOrder(id,status,adminNotes){
+  const {sdk,db}=await requireAdmin();
+  await sdk.updateDoc(sdk.doc(db,'catalogOrders',id),{status,adminNotes:adminNotes.trim().slice(0,1000),updatedAt:sdk.serverTimestamp()});
  }
 };

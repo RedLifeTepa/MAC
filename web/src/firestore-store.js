@@ -25,6 +25,16 @@ export async function loadState(sdk,db,uid){
  s.users=admin?(await sdk.getDocsFromServer(sdk.collection(db,'users'))).docs.map(fromDoc):[u];
  const settings=await sdk.getDocFromServer(sdk.doc(db,'settings','store'));
  if(settings.exists())s.settings=decode(settings.data());
+ if(admin){
+  const [publicProducts,orders,publicSettings]=await Promise.all([
+   sdk.getDocsFromServer(sdk.collection(db,'catalogProducts')),
+   sdk.getDocsFromServer(sdk.collection(db,'catalogOrders')),
+   sdk.getDocFromServer(sdk.doc(db,'catalogSettings','store'))
+  ]);
+  s.catalogProducts=publicProducts.docs.map(fromDoc);
+  s.catalogOrders=orders.docs.map(fromDoc);
+  s.catalogSettings=publicSettings.data()||{storeName:'MAC Store',whatsapp:''};
+ }
  return normalize(s);
 }
 export async function initializeStore(sdk,db,uid){

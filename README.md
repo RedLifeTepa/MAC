@@ -1,4 +1,25 @@
-# MAC Store 1.7.3 · Filtros y orden de turnos
+# MAC Store 1.9.0 · Corte diario en ticket
+
+## Novedades 1.9.0
+
+- En **Corte / Turnos**, el administrador pulsa **Corte diario** y selecciona la fecha dentro del ticket. Puede imprimirlo o guardarlo como PDF.
+- El ticket reúne ventas netas, cobros de apartados, total cobrado, formas de pago, descuentos, costo de ventas, utilidad bruta estimada y ventas anuladas.
+- Muestra subtotales por caja y por cajero, cada venta con productos, cada anticipo/abono/liquidación, entradas y salidas de efectivo y los turnos cerrados ese día.
+- El día se calcula con la zona horaria configurada de la tienda, incluso si un turno atraviesa la medianoche. Los apartados creados sin cobro no se agregan a los ingresos; los importes de turnos cerrados son informativos y tampoco se duplican.
+- Es una consulta del estado actual: el ticket se genera al solicitarlo y no cierra turnos ni crea un corte contable persistente. Las ventas anuladas antes del cierre aparecen separadas.
+
+**Actualización desde 1.8.0:** sustituye los archivos del sitio y recarga con Ctrl+F5. Este cambio no modifica las reglas de Firebase. Conserva las reglas de 1.8.0 publicadas para el catálogo y los pedidos.
+
+## Novedades 1.8.0
+
+- `web/catalogomac.html`: catálogo público independiente con fotos, precios, búsqueda, categorías y carrito adaptable a móvil.
+- En **Catálogo / Pedidos**, el administrador publica u oculta productos y decide si se muestra la cantidad exacta o solo la disponibilidad.
+- El cliente registra nombre, teléfono, entrega, dirección opcional y notas; el pedido queda en Firestore con folio antes de ofrecer el enlace de WhatsApp con mensaje prellenado. El cliente pulsa Enviar en WhatsApp.
+- Panel para consultar pedidos, cambiar estado y guardar notas internas. El pedido no reserva stock ni cobra dinero; la tienda confirma disponibilidad y precio.
+- Los documentos públicos solo incluyen foto, nombre, categoría, precio y disponibilidad. Costos, proveedores, inventario interno y teléfonos de clientes siguen restringidos al personal autorizado.
+- La disponibilidad pública se sincroniza después de operaciones de inventario y ventas; por ser una copia de consulta, puede demorarse si falla la conexión. El administrador puede volver a guardar la publicación para actualizarla.
+
+**Para activar esta versión:** publica `REGLAS_FIRESTORE.txt` en Firebase, sustituye los archivos web, entra como administrador en **Catálogo / Pedidos**, configura el WhatsApp con código de país y publica los productos deseados. La ruta pública será `catalogomac.html` en el mismo dominio donde alojas la tienda.
 
 ## Novedades 1.7.3
 
@@ -67,7 +88,7 @@ Al entrar como administrador se crean la configuración y dos cajas. El catálog
 
 ## Publicar en GitHub Pages
 
-1. Sube TODO el contenido de MAC-Store-v1.7.3-Filtros-Turnos a la raíz del repositorio, incluyendo .github, .gitignore y .firebaserc.
+1. Sube TODO el contenido de MAC-Store-v1.9.0-Corte-Diario a la raíz del repositorio, incluyendo .github, .gitignore y .firebaserc.
 2. En Settings > Pages > Source selecciona **GitHub Actions**.
 3. Usa la rama main. El workflow Publicar MAC Store en GitHub Pages publica al hacer push; también permite ejecución manual.
 4. Espera a que termine en verde y abre la URL que muestra Pages.
